@@ -1,1 +1,154 @@
-
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Nuestra historia — Un pequeño mundo para dos</title>
+<style>
+:root{--ink:#30251f;--cream:#fff1d6;--gold:#f4c879;--rose:#d96b78;--wood:#8d573b}
+*{box-sizing:border-box}body{margin:0;background:#171d24;color:var(--cream);font-family:Georgia,serif;min-height:100svh;display:grid;place-items:center;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));overscroll-behavior:none}
+#shell{width:min(100%,1000px);background:#26323a;border:5px solid #a8754c;border-radius:14px;padding:12px;box-shadow:0 18px 60px #0009}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 6px 12px}
+h1{font-size:clamp(18px,3vw,27px);margin:0;color:#ffe2a7;text-shadow:2px 2px #6e4434}#chapter{font: bold 12px system-ui;color:#f3c987;letter-spacing:.08em;text-transform:uppercase}
+#gamewrap{position:relative;background:#1b2930;border:4px solid #523b31;border-radius:8px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}
+#hint{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:12px system-ui;color:#d5c5ad;padding:10px 4px 2px}
+#dialogue{position:absolute;left:3%;right:3%;bottom:3%;background:#fff0cf;color:#38271f;border:4px solid #9b6844;border-radius:9px;padding:12px 15px;box-shadow:0 5px 0 #5b3c2b;display:none;font:15px/1.45 system-ui}
+#speaker{font-weight:800;color:#9b4e50;margin-bottom:4px}
+#dialogue button,#start button{background:#a64f5a;color:white;border:0;border-radius:6px;padding:9px 15px;font-weight:700;cursor:pointer;margin:8px 6px 0 0}
+#dialogue button:hover,#start button:hover{background:#813d47}
+#start{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#18232ab8,#18232ae8);padding:20px;text-align:center}
+#startcard{max-width:560px;background:#fff0cf;color:#38271f;border:4px solid #9b6844;border-radius:12px;padding:22px;box-shadow:0 7px 0 #5b3c2b}
+#start h2{font-size:clamp(24px,5vw,40px);margin:0 0 8px;color:#9b4e50}
+#start p{font:15px/1.55 system-ui}
+#mobile{display:none;justify-content:space-between;align-items:end;padding:10px 4px max(4px,env(safe-area-inset-bottom));gap:10px;user-select:none;-webkit-user-select:none}
+.pad{display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:38px 38px 38px;gap:3px}
+.pad button,.action{border:1px solid #b88b60;background:#4d5a5c;color:#fff1d6;border-radius:8px;font-size:17px;touch-action:none}
+.pad button:nth-child(1){grid-column:2}.pad button:nth-child(2){grid-column:1;grid-row:2}.pad button:nth-child(3){grid-column:2;grid-row:2}.pad button:nth-child(4){grid-column:3;grid-row:2}.pad button:nth-child(5){grid-column:2;grid-row:3}
+.action{height:70px;width:70px;border-radius:50%;font:700 13px system-ui}
+@media(max-width:650px){
+ body{display:block;padding: max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+ #shell{width:100%;padding:6px;border-width:3px;border-radius:9px}
+ header{padding:3px 3px 8px}
+ #gamewrap{width:100%}
+ canvas{width:100%;height:auto;aspect-ratio:16/10}
+ #mobile{display:flex}
+ #hint{font-size:10px;padding:7px 3px 1px}
+ #dialogue{font-size:13px;padding:9px 10px;bottom:2%;max-height:45%;overflow:auto}
+ #dialogue button{padding:10px 12px;min-height:40px}
+ #start{padding:10px}
+ #startcard{padding:16px}
+ #start p{font-size:13px}
+ .pad button,.action{min-width:44px;min-height:40px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body{display:block}
+ #shell{width:min(100%,980px);margin:0 auto;padding:5px}
+ header{padding:2px 4px 5px}
+ header h1{font-size:18px}
+ #gamewrap{max-height:calc(100svh - 112px)}
+ canvas{max-height:calc(100svh - 112px);width:auto;max-width:100%;margin:auto}
+ #mobile{padding-top:4px}
+ #mobile .pad{grid-template-columns:36px 36px 36px;grid-template-rows:30px 30px 30px}
+ #mobile .action{height:58px;width:58px}
+}
+</style>
+</head>
+<body>
+<div id="shell">
+<header><div><div id="chapter">PRÓLOGO · EL PRIMER ENCUENTRO</div><h1>Nuestra historia ♥</h1></div><div style="font:12px system-ui;color:#e7cda7">Nacho & Consu</div></header>
+<div id="gamewrap">
+<canvas id="game" width="640" height="400" aria-label="Videojuego Nuestra historia"></canvas>
+<div id="dialogue"><div id="speaker"></div><div id="line"></div><div id="choices"></div><button id="next">Continuar ▶</button></div>
+<div id="start"><div id="startcard"><h2>Nuestra historia</h2><strong>Un pequeño mundo para dos</strong><p>Una aventura inspirada en los recuerdos de Nacho y Consu. Explora Papa John's, encuentra a Consu y revive la anécdota del helado.</p><p><b>Controles:</b> WASD o flechas para caminar · E para hablar</p><button id="begin">Comenzar aventura ♥</button></div></div>
+</div>
+<div id="hint"><span>WASD / Flechas: moverse · E: interactuar</span><span>Prototipo 01 · Papa John's</span></div>
+<div id="mobile"><div class="pad"><button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div><button class="action" id="touchE">HABLAR<br>E</button></div>
+</div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d');
+const W=640,H=400,T=32;
+let keys={},started=false,dialogue=false,step=0,near=false;
+const player={x:150,y:280,dir:'down',speed:2.25};
+const consu={x:430,y:210};
+const walls=[{x:0,y:0,w:640,h:45},{x:0,y:0,w:35,h:400},{x:605,y:0,w:35,h:400},{x:0,y:365,w:640,h:35}];
+function rect(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(x,y,w,h)}
+function text(s,x,y,size=12,col='#fff'){ctx.fillStyle=col;ctx.font=`bold ${size}px monospace`;ctx.fillText(s,x,y)}
+function drawTileFloor(){
+ for(let y=45;y<365;y+=32)for(let x=35;x<605;x+=32){rect(x,y,32,32,(x/32+y/32)%2?'#b98b58':'#c69a66');rect(x+1,y+1,30,30,'#c49a69');}
+}
+function drawPerson(x,y,type){
+ // shadow
+ rect(x-10,y+16,22,5,'#60432f');
+ if(type==='nacho'){
+  // legs and shoes
+  rect(x-8,y+7,7,13,'#29384a');rect(x+2,y+7,7,13,'#29384a');rect(x-9,y+18,8,4,'#392b2a');rect(x+2,y+18,8,4,'#392b2a');
+  rect(x-11,y-12,22,22,'#263b4b'); // jacket
+  rect(x-8,y-27,16,17,'#c58b62');rect(x-9,y-31,18,8,'#39251f');rect(x-11,y-25,22,5,'#39251f');
+  // round glasses
+  ctx.strokeStyle='#2b2522';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x-4,y-19,4,0,Math.PI*2);ctx.arc(x+5,y-19,4,0,Math.PI*2);ctx.stroke();
+  rect(x-1,y-20,3,2,'#2b2522');rect(x-3,y-11,6,2,'#633d32');
+ }else{
+  rect(x-8,y+7,7,13,'#282735');rect(x+2,y+7,7,13,'#282735');rect(x-9,y+18,8,4,'#34252a');rect(x+2,y+18,8,4,'#34252a');
+  rect(x-12,y-12,24,22,'#20202a');rect(x-8,y-27,16,17,'#c98f6b');
+  rect(x-10,y-31,20,8,'#211820');rect(x-12,y-25,4,23,'#211820');rect(x+8,y-25,4,23,'#211820');
+  rect(x-2,y-13,2,2,'#e5a3a2'); // lip piercing hint
+  rect(x-3,y-11,7,2,'#74433b');
+ }
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);drawTileFloor();
+ // kitchen and counter
+ rect(35,45,570,85,'#5a3930');rect(42,51,556,69,'#76503a');
+ rect(50,58,165,50,'#343b3c');rect(55,63,155,40,'#4e5550');
+ text("PAPA JOHN'S",68,85,17,'#f4d48e');
+ rect(238,55,135,52,'#b7a08a');rect(244,61,123,40,'#e1d3b6');text('COCINA',273,86,12,'#604735');
+ rect(390,55,195,52,'#6c4b38');text('MOSTRADOR',424,85,13,'#f6d8a2');
+ // counter
+ rect(65,145,510,30,'#75462f');rect(65,145,510,7,'#d29b5e');rect(65,175,510,8,'#553326');
+ // stools and decor
+ for(let x of [115,245,355,485]){rect(x,205,24,17,'#815337');rect(x+8,222,8,23,'#5a3a2c')}
+ // pizza boxes
+ rect(85,82,38,16,'#d9ad68');rect(91,86,26,8,'#a64f42');
+ // little plants
+ rect(548,185,15,19,'#87513c');rect(551,171,9,17,'#4f794a');rect(542,178,8,10,'#608a4e');rect(560,178,8,10,'#608a4e');
+ // NPCs
+ drawPerson(consu.x,consu.y,'consu');drawPerson(player.x,player.y,'nacho');
+ text('CONSU',consu.x-22,consu.y+31,10,'#fff1d6');text('NACHO',player.x-22,player.y+31,10,'#fff1d6');
+ // prompt
+ const d=Math.hypot(player.x-consu.x,player.y-consu.y);
+ near=d<58;
+ if(near&&!dialogue){rect(consu.x-36,consu.y-63,72,22,'#fff0cf');text('E  HABLAR',consu.x-31,consu.y-48,10,'#523629')}
+ // ambient pixel sparkles
+ for(let i=0;i<12;i++){let x=48+(i*47)%540,y=190+(i*29)%150;rect(x,y,2,2,'#f7d58c')}
+}
+function move(){
+ if(!started||dialogue)return;
+ let dx=0,dy=0;
+ if(keys.ArrowLeft||keys.a||keys.A)dx--;if(keys.ArrowRight||keys.d||keys.D)dx++;
+ if(keys.ArrowUp||keys.w||keys.W)dy--;if(keys.ArrowDown||keys.s||keys.S)dy++;
+ if(dx||dy){let m=Math.hypot(dx,dy);player.x+=dx/m*player.speed;player.y+=dy/m*player.speed;player.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')}
+ player.x=Math.max(50,Math.min(590,player.x));player.y=Math.max(190,Math.min(345,player.y));
+}
+function loop(){move();draw();requestAnimationFrame(loop)}
+function showDialog(speaker,line,opts=[]){
+ dialogue=true;document.getElementById('speaker').textContent=speaker;document.getElementById('line').textContent=line;
+ const box=document.getElementById('choices');box.innerHTML='';
+ opts.forEach((o,i)=>{let b=document.createElement('button');b.textContent=o.label;b.onclick=()=>{o.action();};box.appendChild(b)});
+ document.getElementById('next').style.display=opts.length?'none':'inline-block';document.getElementById('dialogue').style.display='block';
+}
+function closeDialog(){dialogue=false;document.getElementById('dialogue').style.display='none';}
+function interact(){
+ if(!started)return;
+ if(dialogue){if(step===0){step=1;showDialog('Consu','¿Quieres un helado?',[{label:'Sonreírle de forma coqueta ♥',action:()=>{step=2;showDialog('Nacho','¿Me lo vas a hacer tú?',[{label:'Decirlo con una sonrisa',action:()=>{step=3;showDialog('Consu','¡Te lo compro po!',[]);document.getElementById('next').style.display='inline-block';}}])}}]);}else if(step===3){step=4;showDialog('Narrador','Consu se ríe. Nacho también. Y entre bromas, miradas y un helado, comenzó algo que ninguno de los dos imaginaba.',[])}else if(step===4){closeDialog();}return;}
+ if(near){step=0;showDialog('Consu','Oye, Nacho... ¿quieres un helado?',[{label:'Responder con una mirada coqueta',action:()=>{step=2;showDialog('Nacho','¿Me lo vas a hacer tú?',[{label:'Decirlo con una sonrisa',action:()=>{step=3;showDialog('Consu','¡Te lo compro po!',[]);document.getElementById('next').style.display='inline-block';}}])}}]);}
+}
+document.getElementById('next').onclick=()=>{if(step===3){step=4;showDialog('Narrador','Consu se ríe. Nacho también. Y entre bromas, miradas y un helado, comenzó algo que ninguno de los dos imaginaba.',[])}else if(step===4){closeDialog()}else closeDialog()};
+document.getElementById('begin').onclick=()=>{started=true;document.getElementById('start').style.display='none'};
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key.toLowerCase()==='e')interact()});
+window.addEventListener('keyup',e=>keys[e.key]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);keys[k]=true});['pointerup','pointerleave','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+document.getElementById('touchE').addEventListener('pointerdown',e=>{e.preventDefault();interact()});
+loop();
+</script>
+</body></html>
